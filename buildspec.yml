@@ -1,0 +1,39 @@
+version: 0.2
+env:
+  secrets-manager:
+    LOGIN: prod/x23301295/doctorapp1:sonartoken
+    HOST: prod/x23301295/doctorapp1:HOST
+    Organization: prod/x23301295/doctorapp1:Organization
+    Project: prod/x23301295/doctorapp1:Project
+phases:
+  install:
+    commands:
+      - java -version
+      - yum update -y
+      - yum install -y jq      
+      - echo Installing dependencies...
+      - curl -sS https://getcomposer.org/installer | php
+      - php composer.phar install --no-scripts --no-interaction --prefer-dist
+      - echo "Installing Sonar Scanner..."
+      - wget https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-6.2.0.4584-linux-x64.zip
+      - sudo unzip sonar-scanner-cli-6.2.0.4584-linux-x64.zip
+      - export PATH=$PATH:./sonar-scanner-6.2.0.4584-linux-x64/bin/
+      - echo "pre build stage completed" 
+      - echo $PATH
+
+  pre_build:
+    commands:
+      - echo "Running PHPStan static analysis..."
+
+  build:
+    commands:
+      - php vendor/bin/phpstan analyse || true
+      - echo " PHPStan static analysis COMPLETE..."
+      - sonar-scanner -Dsonar.login=$LOGIN -Dsonar.host.url=$HOST -Dsonar.projectKey=$Project -Dsonar.organization=$Organization || true
+      - sleep 5
+      - curl https://sonarcloud.io/api/qualitygates/project_status?projectKey=$Project >result.json
+      - echo "build stage completed"
+
+artifacts:
+  files:
+    - "**/*"

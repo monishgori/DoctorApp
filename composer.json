@@ -1,0 +1,10 @@
+{
+    "require-dev": {
+        "phpstan/phpstan": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "PHPStan\\": "DoctorApp/"
+        }
+    }
+}

@@ -1,0 +1,11 @@
+# Composer dependencies
+vendor/
+
+# macOS files
+.DS_Store
+
+# Logs
+*.log
+
+# XAMPP specific (if any)
+# .htaccess (keep if customized)
